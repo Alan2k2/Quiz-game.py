@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: quiz-club
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: ./web

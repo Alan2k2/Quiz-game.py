@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ee">
+  <title>Quiz Club</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="quiz.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./"><span aria-hidden="true">✦</span> Quiz Club</a>
+    <span class="record" id="record">Best score · —</span>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">THE KNOWLEDGE GAME</p>
+      <h1>Think you<br>know it <em>all?</em></h1>
+      <p class="lede">Pick a topic, set your difficulty, and see how many you can get right.</p>
+    </section>
+    <section class="panel" id="game" aria-label="Quiz">
+      <form id="setup">
+        <h2>Set up your quiz</h2>
+        <fieldset>
+          <legend>Topic</legend>
+          <div class="choices topics">
+            <label><input type="radio" name="topic" value="python" checked><span><b aria-hidden="true">&lt;/&gt;</b> Python</span></label>
+            <label><input type="radio" name="topic" value="general"><span><b aria-hidden="true">◎</b> General knowledge</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Difficulty</legend>
+          <div class="choices">
+            <label><input type="radio" name="level" value="easy" checked><span>Easy</span></label>
+            <label><input type="radio" name="level" value="hard"><span>Hard</span></label>
+          </div>
+        </fieldset>
+        <div class="actions"><span>5 questions</span><button type="submit">Start quiz <span aria-hidden="true">→</span></button></div>
+      </form>
+      <section id="play" hidden>
+        <div class="progress-label"><span id="round"></span><span id="counter"></span></div>
+        <progress id="progress" aria-label="Quiz progress" max="5"></progress>
+        <h2 id="question" tabindex="-1"></h2>
+        <div id="answers" class="answers"></div>
+        <p id="feedback" role="status"></p>
+        <div class="actions"><button class="secondary" id="quit" type="button">Change settings</button><button id="next" type="button" disabled>Next question</button></div>
+      </section>
+      <section id="result" hidden>
+        <p class="eyebrow">QUIZ COMPLETE</p>
+        <h2 id="result-title" tabindex="-1"></h2>
+        <p id="summary"></p>
+        <ol id="review"></ol>
+        <div class="actions"><button class="secondary" id="settings" type="button">Change settings</button><button id="retry" type="button">Play again <span aria-hidden="true">↻</span></button></div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
