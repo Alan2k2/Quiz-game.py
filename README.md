@@ -10,7 +10,11 @@ From the repository root, run:
 python3 -m http.server 8000 --directory web
 ```
 
-Open http://localhost:8000 in a browser. For the original terminal quiz, run `python3 index.py`.
+Open http://localhost:8000 in a browser.
+
+## Play in the terminal
+
+Run `python3 index.py` for the classic quiz or `python3 index.py --topic general` for general knowledge. Type `/hint` at a question to reveal one clue per round. After each round, you can review missed answers and replay. The terminal quiz tracks your best score until you exit.
 
 ## Deploy to Render
 

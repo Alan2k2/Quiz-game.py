@@ -1,32 +1,102 @@
-print('Welcome to AskPython Quiz')
-answer=input('Are you ready to play the Quiz ? (yes/no) :')
-score=0
-total_questions=3
-
-if answer.lower()=='yes':
-    answer=input('Question 1: What is your Favourite programming language?')
-    if answer.lower()=='python':
-        score += 1
-        print('correct')
-    else:
-        print('Wrong Answer :(')
+import argparse
 
 
-    answer=input('Question 2: Do you follow Alan2k2? ')
-    if answer.lower()=='yes':
-        score += 1
-        print('correct')
-    else:
-        print('Wrong Answer :(')
+QUESTIONS = {
+    "classic": (
+        ("What is your favourite programming language?", "Python", "It is named after Monty Python."),
+        ("Do you follow Alan2k2?", "yes", "It is the affirmative answer."),
+        (
+            "What is the name of your favourite website for learning Python?",
+            "Pythommaster",
+            "It starts with Pythom and ends with master.",
+        ),
+    ),
+    "general": (
+        ("Which planet is known as the Red Planet?", "Mars", "It is the fourth planet from the Sun."),
+        ("What is the capital of Japan?", "Tokyo", "It hosted the 2020 Summer Olympics."),
+        ("What is the chemical symbol for oxygen?", "O", "It is one letter long."),
+    ),
+}
 
-    answer=input('Question 3: What is the name of your favourite website for learning Python?')
-    if answer.lower()=='Pythommaster':
-        score += 1
-        print('correct')
-    else:
-        print('Wrong Answer :(')
 
-print('Thankyou for Playing this small quiz game, you attempted',score,"questions correctly!")
-mark=(score/total_questions)*100
-print('Marks obtained:',mark)
-print('BYE!')
+
+def ask_to_play(prompt):
+    while True:
+        try:
+            answer = input(prompt).strip().casefold()
+        except EOFError:
+            return False
+
+        if answer in ("yes", "y"):
+            return True
+        if answer in ("no", "n"):
+            return False
+        print("Please enter yes or no.")
+
+
+def play_round(questions):
+    missed = []
+    hint_available = True
+    print("Type /hint to reveal one clue per round.")
+
+    for number, (question, correct_answer, hint) in enumerate(questions, start=1):
+        prompt = f"Question {number}: {question} "
+        answer = input(prompt).strip()
+        while answer.casefold() == "/hint":
+            if hint_available:
+                print(f"Hint: {hint}")
+                hint_available = False
+            else:
+                print("You've already used your hint this round.")
+            answer = input(prompt).strip()
+
+        if answer.casefold() == correct_answer.casefold():
+            print("correct")
+        else:
+            print("Wrong Answer :(")
+            missed.append((number, question, answer, correct_answer))
+
+    total = len(questions)
+    score = total - len(missed)
+    print(f"You answered {score} out of {total} questions correctly!")
+    print(f"Marks obtained: {score / total:.2%}")
+
+    if missed:
+        print("\nReview your missed answers:")
+        for number, question, answer, correct_answer in missed:
+            print(f"  {number}. {question}")
+            print(f"     Your answer: {answer or '(blank)'}")
+            print(f"     Correct answer: {correct_answer}")
+
+    return score
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Play the terminal quiz.")
+    parser.add_argument(
+        "--topic",
+        choices=QUESTIONS,
+        default="classic",
+        help="question set to play (default: classic)",
+    )
+    questions = QUESTIONS[parser.parse_args().topic]
+    best_score = 0
+
+    print("Welcome to AskPython Quiz")
+    wants_to_play = ask_to_play("Are you ready to play the Quiz? (yes/no): ")
+
+    try:
+        while wants_to_play:
+            score = play_round(questions)
+            best_score = max(best_score, score)
+            print(f"Session best: {best_score}/{len(questions)}")
+            print()
+            wants_to_play = ask_to_play("Play again? (yes/no): ")
+    except EOFError:
+        print("\nRound ended before all questions were answered.")
+
+    print("BYE!")
+
+
+if __name__ == "__main__":
+    main()
