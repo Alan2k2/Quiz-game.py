@@ -1,4 +1,4 @@
-import { mathQuestions, questions, topics } from "./questions.js";
+import { drawRound, shuffle, topics } from "./questions.js";
 
 const byId = (id) => document.getElementById(id);
 const setup = byId("setup");
@@ -6,6 +6,7 @@ const play = byId("play");
 const result = byId("result");
 const answerList = byId("answers");
 const next = byId("next");
+const skip = byId("skip");
 const feedback = byId("feedback");
 const storageKeys = { 3: "quiz-club-best-score-3", 5: "quiz-club-best-score" };
 const bestScores = {};
@@ -32,15 +33,6 @@ function showRecord() {
   byId("record").textContent = "Best score · " + (best === undefined ? "—" : best + "/" + roundLength);
 }
 
-function shuffle(items) {
-  const copy = [...items];
-  for (let end = copy.length - 1; end > 0; end--) {
-    const swap = Math.floor(Math.random() * (end + 1));
-    [copy[end], copy[swap]] = [copy[swap], copy[end]];
-  }
-  return copy;
-}
-
 function show(screen) {
   for (const section of [setup, play, result]) section.hidden = section !== screen;
 }
@@ -50,8 +42,7 @@ function start() {
   const topic = settings.get("topic");
   const level = settings.get("level");
   roundLength = Number(settings.get("length"));
-  const pool = topic === "math" ? mathQuestions(level) : questions[topic][level];
-  deck = shuffle(pool).slice(0, roundLength);
+  deck = drawRound(topic, level, roundLength, deck);
   byId("progress").max = deck.length;
   streak = 0;
   bestStreak = 0;
@@ -72,6 +63,7 @@ function showQuestion() {
   feedback.textContent = "";
   next.textContent = index === deck.length - 1 ? "See results" : "Next question";
   next.disabled = true;
+  skip.disabled = false;
   answerList.replaceChildren();
   for (const choice of shuffle(choices)) {
     const button = document.createElement("button");
@@ -98,9 +90,11 @@ function answer(choice) {
     feedback.textContent = streak > 1 ? `Correct! ${streak} in a row.` : "Correct!";
   } else {
     streak = 0;
-    feedback.textContent = "The correct answer is " + correct + ".";
+    const prefix = choice === null ? "Skipped. " : "";
+    feedback.textContent = prefix + "The correct answer is " + correct + ".";
   }
   byId("progress").value = index + 1;
+  skip.disabled = true;
   next.disabled = false;
   next.focus();
 }
@@ -119,13 +113,15 @@ function finish() {
   }
   const title = byId("result-title");
   title.textContent = "You scored " + score + " out of " + deck.length;
-  byId("summary").textContent = `Longest streak: ${bestStreak} correct in a row.`;
+  const skipped = responses.filter(choice => choice === null).length;
+  byId("summary").textContent = `Longest streak: ${bestStreak} correct in a row. Skipped: ${skipped}.`;
   const review = byId("review");
   review.replaceChildren();
   deck.forEach(([prompt, correct], position) => {
     const line = document.createElement("li");
     const choice = responses[position];
-    const details = choice === correct ? "Correct · " + correct : "You chose " + choice + " · Correct answer: " + correct;
+    const outcome = choice === null ? "Skipped" : "You chose " + choice;
+    const details = choice === correct ? "Correct · " + correct : outcome + " · Correct answer: " + correct;
     line.textContent = prompt + " " + details;
     review.append(line);
   });
@@ -148,6 +144,7 @@ setup.addEventListener("submit", (event) => {
   event.preventDefault();
   start();
 });
+skip.addEventListener("click", () => answer(null));
 next.addEventListener("click", () => {
   if (responses.length !== index + 1) return;
   index++;
