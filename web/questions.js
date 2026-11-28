@@ -1,4 +1,4 @@
-export const topics = { python: "Python", general: "General knowledge" };
+export const topics = { python: "Python", general: "General knowledge", math: "Mental math" };
 
 // Each question lists its correct answer first. The game shuffles the choices.
 export const questions = {
@@ -35,3 +35,21 @@ export const questions = {
     ],
   },
 };
+
+// Build a pool of unique prompts. The game draws a new sample each round.
+export function mathQuestions(level) {
+  const hard = level === "hard";
+  const minimum = hard ? 6 : 2;
+  const maximum = hard ? 15 : 12;
+  const pool = [];
+
+  for (let left = minimum; left <= maximum; left++) {
+    for (let right = left; right <= maximum; right++) {
+      const answer = hard ? left * right : left + right;
+      const step = hard ? left : 1;
+      const prompt = `What is ${left} ${hard ? "×" : "+"} ${right}?`;
+      pool.push([prompt, answer, answer - step, answer + step, answer + 2 * step].map(String));
+    }
+  }
+  return pool;
+}

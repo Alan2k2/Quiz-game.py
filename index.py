@@ -1,4 +1,5 @@
 import argparse
+import random
 
 
 QUESTIONS = {
@@ -18,6 +19,12 @@ QUESTIONS = {
     ),
 }
 
+def generate_math_questions():
+    pairs = [(left, right) for left in range(2, 13) for right in range(left, 13)]
+    return [
+        (f"What is {left} × {right}?", str(left * right), f"Find the sum of {right} copies of {left}.")
+        for left, right in random.sample(pairs, k=5)
+    ]
 
 
 def ask_to_play(prompt):
@@ -75,11 +82,11 @@ def main():
     parser = argparse.ArgumentParser(description="Play the terminal quiz.")
     parser.add_argument(
         "--topic",
-        choices=QUESTIONS,
+        choices=(*QUESTIONS, "math"),
         default="classic",
         help="question set to play (default: classic)",
     )
-    questions = QUESTIONS[parser.parse_args().topic]
+    topic = parser.parse_args().topic
     best_score = 0
 
     print("Welcome to AskPython Quiz")
@@ -87,6 +94,7 @@ def main():
 
     try:
         while wants_to_play:
+            questions = generate_math_questions() if topic == "math" else QUESTIONS[topic]
             score = play_round(questions)
             best_score = max(best_score, score)
             print(f"Session best: {best_score}/{len(questions)}")

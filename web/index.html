@@ -27,6 +27,7 @@
           <div class="choices topics">
             <label><input type="radio" name="topic" value="python" checked><span><b aria-hidden="true">&lt;/&gt;</b> Python</span></label>
             <label><input type="radio" name="topic" value="general"><span><b aria-hidden="true">◎</b> General knowledge</span></label>
+            <label><input type="radio" name="topic" value="math"><span><b aria-hidden="true">×</b> Mental math</span></label>
           </div>
         </fieldset>
         <fieldset>
@@ -36,7 +37,14 @@
             <label><input type="radio" name="level" value="hard"><span>Hard</span></label>
           </div>
         </fieldset>
-        <div class="actions"><span>5 questions</span><button type="submit">Start quiz <span aria-hidden="true">→</span></button></div>
+        <fieldset>
+          <legend>Round length</legend>
+          <div class="choices">
+            <label><input type="radio" name="length" value="3"><span>3 questions</span></label>
+            <label><input type="radio" name="length" value="5" checked><span>5 questions</span></label>
+          </div>
+        </fieldset>
+        <div class="actions"><button type="submit">Start quiz <span aria-hidden="true">→</span></button></div>
       </form>
       <section id="play" hidden>
         <div class="progress-label"><span id="round"></span><span id="counter"></span></div>

@@ -1,4 +1,4 @@
-import { questions, topics } from "./questions.js";
+import { mathQuestions, questions, topics } from "./questions.js";
 
 const byId = (id) => document.getElementById(id);
 const setup = byId("setup");
@@ -7,21 +7,29 @@ const result = byId("result");
 const answerList = byId("answers");
 const next = byId("next");
 const feedback = byId("feedback");
-const storageKey = "quiz-club-best-score";
-let best = null;
+const storageKeys = { 3: "quiz-club-best-score-3", 5: "quiz-club-best-score" };
+const bestScores = {};
+let roundLength = 5;
 let deck = [];
 let responses = [];
 let index = 0;
+let streak = 0;
+let bestStreak = 0;
 
 try {
-  const saved = localStorage.getItem(storageKey);
-  if (/^[0-5]$/.test(saved)) best = Number(saved);
+  for (const [length, key] of Object.entries(storageKeys)) {
+    const saved = localStorage.getItem(key);
+    if (/^[0-5]$/.test(saved) && Number(saved) <= Number(length)) {
+      bestScores[length] = Number(saved);
+    }
+  }
 } catch {
   // The quiz can still run when browser storage is unavailable.
 }
 
 function showRecord() {
-  byId("record").textContent = "Best score · " + (best === null ? "—" : best + "/5");
+  const best = bestScores[roundLength];
+  byId("record").textContent = "Best score · " + (best === undefined ? "—" : best + "/" + roundLength);
 }
 
 function shuffle(items) {
@@ -41,7 +49,13 @@ function start() {
   const settings = new FormData(setup);
   const topic = settings.get("topic");
   const level = settings.get("level");
-  deck = shuffle(questions[topic][level]);
+  roundLength = Number(settings.get("length"));
+  const pool = topic === "math" ? mathQuestions(level) : questions[topic][level];
+  deck = shuffle(pool).slice(0, roundLength);
+  byId("progress").max = deck.length;
+  streak = 0;
+  bestStreak = 0;
+  showRecord();
   responses = [];
   index = 0;
   byId("round").textContent = topics[topic] + " · " + (level === "easy" ? "Easy" : "Hard");
@@ -78,7 +92,14 @@ function answer(choice) {
     button.classList.toggle("correct", button.textContent === correct);
     button.classList.toggle("incorrect", button.textContent === choice && choice !== correct);
   }
-  feedback.textContent = choice === correct ? "Correct!" : "The correct answer is " + correct + ".";
+  if (choice === correct) {
+    streak++;
+    bestStreak = Math.max(bestStreak, streak);
+    feedback.textContent = streak > 1 ? `Correct! ${streak} in a row.` : "Correct!";
+  } else {
+    streak = 0;
+    feedback.textContent = "The correct answer is " + correct + ".";
+  }
   byId("progress").value = index + 1;
   next.disabled = false;
   next.focus();
@@ -86,10 +107,11 @@ function answer(choice) {
 
 function finish() {
   const score = responses.filter((choice, position) => choice === deck[position][1]).length;
-  if (best === null || score > best) {
-    best = score;
+  const best = bestScores[roundLength];
+  if (best === undefined || score > best) {
+    bestScores[roundLength] = score;
     try {
-      localStorage.setItem(storageKey, String(best));
+      localStorage.setItem(storageKeys[roundLength], String(score));
     } catch {
       // Keep the best score for this session.
     }
@@ -97,7 +119,7 @@ function finish() {
   }
   const title = byId("result-title");
   title.textContent = "You scored " + score + " out of " + deck.length;
-  byId("summary").textContent = "Review your answers below.";
+  byId("summary").textContent = `Longest streak: ${bestStreak} correct in a row.`;
   const review = byId("review");
   review.replaceChildren();
   deck.forEach(([prompt, correct], position) => {
@@ -116,6 +138,12 @@ function changeSettings() {
   setup.querySelector('input[name="topic"]:checked').focus();
 }
 
+setup.addEventListener("change", (event) => {
+  if (event.target.name === "length") {
+    roundLength = Number(event.target.value);
+    showRecord();
+  }
+});
 setup.addEventListener("submit", (event) => {
   event.preventDefault();
   start();
